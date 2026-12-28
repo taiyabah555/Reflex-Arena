@@ -199,7 +199,7 @@ void updateDisplay(unsigned long now) {
 
   char line[21];
 
-  snprintf(line, sizeof(line), "REFLEX ARENA  EASY");
+  snprintf(line, sizeof(line), "REFLEX ARENA");
   printLine(0, line);
 
   snprintf(line, sizeof(line), "ROUND: %02d / %02d",
@@ -656,7 +656,6 @@ void finishRound(unsigned long now) {
 
   showLEDs(0);
 
-
   //logRound();
 
 
@@ -771,84 +770,73 @@ void showWinnerLEDs() {
 // ==========================================
 
 
+
 void setup() {
 
-
   Serial.begin(9600);
-
 
   // LED driver
   pinMode(DATA_PIN, OUTPUT);
   pinMode(CLOCK_PIN, OUTPUT);
   pinMode(LATCH_PIN, OUTPUT);
 
-
   showLEDs(0);
-
 
   // Buzzer
   pinMode(BUZZER_PIN, OUTPUT);
   digitalWrite(BUZZER_PIN, LOW);
 
-
   // Buttons
   for (byte i = 0; i < 8; i++) {
 
-
     pinMode(buttonPins[i], INPUT_PULLUP);
-
 
     lastRaw[i] = digitalRead(buttonPins[i]);
     stableState[i] = lastRaw[i];
 
-
     lastChange[i] = millis();
   }
-
 
   // LCD
   lcd.init();
   lcd.backlight();
-
 
   printLine(0, "   REFLEX ARENA");
   printLine(1, "   EASY MODE");
   printLine(2, "   2 PLAYERS");
   printLine(3, "   GET READY!");
 
+  // SD CARD INITIALIZATION
+  Serial.println("STARTING SD CARD");
 
-  // SD card
   pinMode(SD_CS, OUTPUT);
+  digitalWrite(SD_CS, HIGH);
 
+  SPI.begin();
+  delay(500);
 
   sdReady = SD.begin(SD_CS);
-
 
   if (sdReady) {
     Serial.println("SD CARD READY");
   }
-
-
   else {
     Serial.println("SD CARD ERROR - GAME WILL CONTINUE");
   }
 
-
   // Random number generator
   randomSeed(micros());
-
 
   Serial.println();
   Serial.println("REFLEX ARENA STARTED");
   Serial.println("EASY MODE");
   Serial.println("10 ROUNDS");
 
-
   stateStart = millis();
-
 
   gameState = INTRO;
 }
+
 
 
 // ==========================================
