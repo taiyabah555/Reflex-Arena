@@ -656,7 +656,7 @@ void finishRound(unsigned long now) {
 
   showLEDs(0);
 
-  //logRound();
+  logRound();
 
 
   gameState = ROUND_GAP;
@@ -818,31 +818,28 @@ void setup() {
   printLine(2, "   2 PLAYERS");
   printLine(3, "   GET READY!");
 
+  // ==========================================
   // SD CARD INITIALIZATION
-  Serial.println("STARTING SD CARD");
+  // ==========================================
+
+  Serial.println(F("SD CARD ACCESS TEST"));
+
+  delay(1000);
 
   pinMode(SD_CS, OUTPUT);
   digitalWrite(SD_CS, HIGH);
 
   SPI.begin();
-  delay(500);
 
-  Serial.print(F("FREE RAM BEFORE SD: "));
-  Serial.println(freeRam());
+  Serial.println(F("INITIALIZING SD CARD..."));
 
   sdReady = SD.begin(SD_CS);
-
-  Serial.print(F("FREE RAM AFTER SD: "));
-  Serial.println(freeRam());
-
-  Serial.print(F("SD STATUS: "));
-  Serial.println(sdReady);
 
   if (sdReady) {
     Serial.println(F("SD CARD READY"));
   }
   else {
-    Serial.println(F("SD CARD ERROR - GAME WILL CONTINUE"));
+    Serial.println(F("SD CARD INITIALIZATION FAILED"));
   }
 
   // Random number generator
