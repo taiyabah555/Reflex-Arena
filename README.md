@@ -1,29 +1,34 @@
 # REFLEX ARENA
 ### Two-Player Arduino Reaction Game
 
-**Reflex Arena** is a two-player competitive reaction-time game developed using an Arduino Uno R3. Players compete by pressing their assigned buttons as quickly as possible when their target LEDs activate.
+**Reflex Arena** is a two-player competitive reaction-time game developed using an **Arduino Uno R3**. Players compete to press their assigned buttons as quickly as possible when their randomly assigned target LEDs activate.
 
-The project combines hardware interaction, reaction-time measurement, score calculation, LCD output, LED indicators, buzzer feedback, and SD card data logging.
+The project combines embedded programming, digital input/output, reaction-time measurement, score calculation, LCD interaction, LED control, buzzer feedback, and SD card data logging.
 
 ---
 
 ## 1. Project Overview
 
-The main objective is to test and compare the reaction speeds of two players through multiple rounds.
+The objective of Reflex Arena is to test and compare the reaction speeds of two players over multiple rounds.
 
-The current development focuses on **Easy Mode**, which consists of 10 rounds.
+Each player receives a randomly selected LED target. Once the targets become active, players must press their corresponding buttons as quickly as possible. The system measures reaction time, calculates scores, and determines the winner after the match.
 
 ### Main Features
 
 - Two-player competitive gameplay.
-- Eight target buttons and eight LEDs.
-- Random target activation.
+- 8 push buttons (4 for each player).
+- 8 target LEDs.
+- Random target assignment.
+- Random waiting period before each round.
+- LED blinking to indicate active targets.
 - Reaction-time measurement in milliseconds.
-- Automatic score calculation.
-- 20x4 I2C LCD display.
+- Automatic score calculation and penalties.
+- 20×4 I2C LCD display.
 - Buzzer feedback.
 - Final winner determination.
-- SD card logging (integration in progress).
+- Persistent winner indication using LEDs and LCD.
+- SD card data logging using CSV files.
+- Serial Monitor output for debugging and monitoring.
 
 ---
 
@@ -32,11 +37,12 @@ The current development focuses on **Easy Mode**, which consists of 10 rounds.
 | Component | Quantity |
 |---|---:|
 | Arduino Uno R3 | 1 |
-| 20x4 I2C LCD | 1 |
+| 20×4 I2C LCD | 1 |
 | Push Buttons | 8 |
 | LEDs | 8 |
 | 74HC595 Shift Register | 1 |
-| Buzzer | 1 |
+| ULN2803A Darlington Array | 1 |
+| Active Buzzer | 1 |
 | Micro SD Card Module | 1 |
 | Micro SD Card | 1 |
 | Resistors | As required |
@@ -81,12 +87,13 @@ The current development focuses on **Easy Mode**, which consists of 10 rounds.
 ### Easy Mode
 
 - Total rounds: **10**
+- Each round contains 10 LED blinking cycles.
 - Player 1 uses buttons Q0–Q3.
 - Player 2 uses buttons Q4–Q7.
-- Each player receives a target.
-- Players must press their corresponding target button after activation.
-- The game measures their reaction times.
-- The first correct response receives more points than the second response.
+- Each player receives an independently randomized target.
+- A random waiting period occurs before the targets activate.
+- Players have a limited response period to press their assigned buttons.
+- Reaction times and scores are calculated automatically.
 
 ### Scoring System
 
@@ -94,114 +101,127 @@ The current development focuses on **Easy Mode**, which consists of 10 rounds.
 |---|---:|
 | First correct response | +100 |
 | Second correct response | +60 |
+| Nearly simultaneous correct responses | +100 each |
 | Wrong button press | -20 |
 | False start | -30 |
 
-The final scores are compared after Round 10 to determine the winner.
+A player's score cannot decrease below zero.
+
+After completing all 10 rounds, the system compares the final scores and determines the match winner.
 
 ---
 
 ## 5. Winner Indication
 
-The intended final result display is:
+At the end of the match, the system displays the final result on the LCD and indicates the winner through the LED groups.
 
-- **Player 1 wins:** Orange LED group (Q0–Q3) remains ON.
-- **Player 2 wins:** Yellow LED group (Q4–Q7) remains ON.
+- **Player 1 Wins:** Orange LED group (Q0–Q3) remains ON.
+- **Player 2 Wins:** Yellow LED group (Q4–Q7) remains ON.
 - **Draw:** Both LED groups remain ON.
 
-The LCD should display the match result and the winning player's name.
+The LCD displays the match result and the winning player's name.
 
-The winner indication should remain visible until the Arduino is reset.
-
-*Final winner indication is still undergoing testing.*
+The final winner indication remains active until the Arduino is reset.
 
 ---
 
-## 6. Current Development Progress
+## 6. SD Card Data Logging
 
-### Implemented and Tested
+Reflex Arena uses a Micro SD Card Module to store game records in CSV (Comma-Separated Values) format.
 
-- Arduino Uno hardware setup.
-- LCD initialization and text display.
-- Button input detection.
-- LED control through the 74HC595 shift register.
-- Buzzer functionality.
-- Two-player target assignment.
-- Reaction-time measurement.
-- Score calculation.
-- Easy Mode with 10 rounds.
-- Completion of all 10 rounds when SD logging calls are disabled.
+Two CSV files are used to organize the game data.
 
-### Pending / Under Testing
+### rounds.csv
 
-- Final winner LED indication.
-- Reliable final winner display on the LCD.
-- SD card integration with the main game.
-- Saving individual round results and reaction times.
-- Saving final match results.
-- Testing the complete game with SD logging enabled.
+Stores individual round information.
 
-**Important:** SD card initialization and a standalone file-writing test have succeeded. However, enabling SD logging in the main game has caused freezing during gameplay. Logging is temporarily disabled while this issue is investigated.
+| Field | Description |
+|---|---|
+| MatchID | Unique match identifier |
+| Round | Round number |
+| P1Target | Player 1 assigned target |
+| P1Reaction | Player 1 reaction time |
+| P2Target | Player 2 assigned target |
+| P2Reaction | Player 2 reaction time |
+| P1Score | Player 1 cumulative score |
+| P2Score | Player 2 cumulative score |
 
----
+### matches.csv
 
-## 7. SD Card Logging
+Stores the final match summary.
 
-The planned logging system will maintain two CSV files:
+| Field | Description |
+|---|---|
+| MatchID | Unique match identifier |
+| Difficulty | Game difficulty |
+| TotalRounds | Number of rounds |
+| P1Score | Final Player 1 score |
+| P2Score | Final Player 2 score |
+| Winner | Match winner or draw |
 
-**rounds.csv**
-- Round number.
-- Player 1 reaction time.
-- Player 2 reaction time.
-- Round scores.
-- Round result.
-
-**matches.csv**
-- Final Player 1 score.
-- Final Player 2 score.
-- Match winner.
-- Match summary.
-
-These records will allow match results to be reviewed after gameplay.
+The CSV files can be opened on a computer using spreadsheet applications such as Microsoft Excel or Google Sheets.
 
 ---
 
-## 8. Software and Development Environment
+## 7. Software and Development Environment
 
 - Arduino IDE
 - Arduino Uno R3
 - C/C++ (Arduino)
 - LiquidCrystal_I2C library
-- SD library
 - SPI library
+- SD library
 
 ---
 
-## 9. How to Run
+## 8. How to Run
 
-1. Connect the hardware according to the pin configuration.
-2. Insert the SD card into the SD card module (when testing logging).
-3. Connect the Arduino Uno to the computer.
-4. Open the Reflex Arena `.ino` file in Arduino IDE.
+1. Assemble the hardware according to the circuit connections and pin configuration.
+2. Insert a compatible Micro SD Card into the SD Card Module.
+3. Connect the Arduino Uno R3 to your computer.
+4. Open `Final.ino` in Arduino IDE.
 5. Select **Arduino Uno** as the board.
 6. Select the correct COM port.
-7. Upload the sketch.
-8. Start playing and complete the 10 rounds.
+7. Upload the program.
+8. Open the Serial Monitor at **9600 baud** to observe system messages.
+9. Start the game and compete through all 10 rounds.
+10. After the match, remove the SD card safely and open the CSV files on a computer to review the recorded results.
 
 ---
 
-## 10. Future Development
+## 9. Testing and Completion
 
-After Easy Mode is fully stabilized, planned improvements include:
+The project has been implemented and tested with the following functionalities:
 
-- Reliable SD card logging.
-- Additional difficulty levels.
-- Improved match result presentation.
-- High-score tracking.
-- Match history storage.
+- Arduino hardware initialization.
+- LCD initialization and display updates.
+- Push-button detection and debouncing.
+- LED control through the 74HC595 shift register.
+- Buzzer feedback.
+- Random target generation.
+- Two-player reaction-time measurement.
+- Score calculation and penalty handling.
+- Complete 10-round gameplay.
+- Final winner determination.
+- Persistent winner indication.
+- SD card initialization.
+- CSV file creation and writing.
+- Round data logging using `rounds.csv`.
+- Reading and displaying CSV file contents through the Serial Monitor.
 
 ---
 
-**Project:** Reflex Arena  
+## 10. Project Information
+
+**Project Name:** Reflex Arena  
+**Project Type:** Embedded Systems / Arduino Project  
 **Platform:** Arduino Uno R3  
-**Current Development Stage:** Easy Mode – Finalization and Testing
+**Programming Language:** C/C++  
+**Game Mode:** Two-Player Easy Mode  
+**Total Rounds:** 10  
+**Data Storage:** Micro SD Card (CSV Format)  
+**Project Status:** Completed
+
+---
+
+*Developed as an embedded systems project to demonstrate hardware interfacing, real-time input processing, timing, control logic, and external data storage using Arduino.*
